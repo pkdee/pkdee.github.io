@@ -1,0 +1,118 @@
+---
+// 같은 내용을 여러 언어로 쓴 코드 블록을 탭으로 묶는다(DESIGN.md #8.5).
+// 탭 이름은 각 코드 블록의 머리글 제목(title="..." 또는 언어)이다.
+// 스크립트가 없으면 코드 블록이 위아래로 이어서 보인다.
+---
+
+<div class="code-tabs" data-code-tabs>
+  <slot />
+</div>
+
+<script>
+  // 고른 언어는 같은 글의 다른 탭 블록과 다음에 여는 글에도 이어진다.
+  const STORAGE_KEY = 'code-tabs:lang';
+  const CHANGE_EVENT = 'code-tabs:change';
+
+  const readStored = () => {
+    try {
+      return localStorage.getItem(STORAGE_KEY);
+    } catch {
+      return null;
+    }
+  };
+
+  const store = (label: string) => {
+    try {
+      localStorage.setItem(STORAGE_KEY, label);
+    } catch {
+      // 저장소를 쓸 수 없으면 이 페이지 안에서만 맞춘다.
+    }
+  };
+
+  const groups = document.querySelectorAll<HTMLElement>('[data-code-tabs]');
+  groups.forEach((group, groupIndex) => {
+    const panels = [...group.querySelectorAll<HTMLElement>(':scope > .code-block')];
+    if (panels.length < 2) return;
+
+    const labels = panels.map(
+      (panel, i) => panel.querySelector('.code-block-title')?.textContent?.trim() || `코드 ${i + 1}`,
+    );
+
+    const tablist = document.createElement('div');
+    tablist.className = 'code-tabs-list';
+    tablist.setAttribute('role', 'tablist');
+    tablist.setAttribute('aria-label', '코드 언어');
+
+    const tabs = panels.map((panel, i) => {
+      const panelId = `code-tabs-${groupIndex}-panel-${i}`;
+      const tabId = `code-tabs-${groupIndex}-tab-${i}`;
+      panel.id = panelId;
+      panel.setAttribute('role', 'tabpanel');
+      panel.setAttribute('aria-labelledby', tabId);
+
+      const tab = document.createElement('button');
+      tab.type = 'button';
+      tab.id = tabId;
+      tab.className = 'code-tabs-tab';
+      tab.setAttribute('role', 'tab');
+      tab.setAttribute('aria-controls', panelId);
+      tab.textContent = labels[i] ?? '';
+      tablist.append(tab);
+      return tab;
+    });
+
+    const select = (index: number) => {
+      panels.forEach((panel, i) => {
+        const selected = i === index;
+        panel.hidden = !selected;
+        tabs[i]?.setAttribute('aria-selected', String(selected));
+        tabs[i]?.setAttribute('tabindex', selected ? '0' : '-1');
+      });
+      // 탭 줄은 보이는 블록의 머리글 제목 자리에 둔다. 창 버튼과 복사 버튼은 그대로 남는다.
+      panels[index]?.querySelector('.code-block-title')?.after(tablist);
+    };
+
+    const selectLabel = (label: string | null) => {
+      const index = label === null ? -1 : labels.indexOf(label);
+      if (index >= 0) select(index);
+      return index >= 0;
+    };
+
+    tabs.forEach((tab, i) => {
+      tab.addEventListener('click', () => {
+        const label = labels[i] ?? '';
+        // 탭 줄을 다른 머리글로 옮기면 포커스가 풀리므로 다시 준다.
+        const hadFocus = document.activeElement === tab;
+        select(i);
+        if (hadFocus) tab.focus();
+        store(label);
+        document.dispatchEvent(new CustomEvent(CHANGE_EVENT, { detail: { label, source: group } }));
+      });
+    });
+
+    // 탭 사이는 화살표, Home, End로 옮긴다. 옮기면 바로 선택한다(WAI-ARIA 탭 패턴).
+    const KEY_TARGET: Record<string, (current: number, last: number) => number> = {
+      ArrowRight: (current, last) => (current === last ? 0 : current + 1),
+      ArrowLeft: (current, last) => (current === 0 ? last : current - 1),
+      Home: () => 0,
+      End: (_, last) => last,
+    };
+    tablist.addEventListener('keydown', (event) => {
+      const current = tabs.findIndex((tab) => tab === document.activeElement);
+      const target = KEY_TARGET[event.key];
+      if (current < 0 || !target) return;
+      event.preventDefault();
+      const next = target(current, tabs.length - 1);
+      tabs[next]?.click();
+      tabs[next]?.focus();
+    });
+
+    document.addEventListener(CHANGE_EVENT, (event) => {
+      const { label, source } = (event as CustomEvent<{ label: string; source: HTMLElement }>).detail;
+      if (source !== group) selectLabel(label);
+    });
+
+    group.classList.add('is-enhanced');
+    if (!selectLabel(readStored())) select(0);
+  });
+</script>

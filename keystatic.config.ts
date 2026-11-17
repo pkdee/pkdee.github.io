@@ -1,4 +1,5 @@
 import { collection, config, fields } from '@keystatic/core';
+import { wrapper } from '@keystatic/core/content-components';
 import { MONTH_PATTERN, PROJECT_STATUSES, SLUG_PATTERN } from './src/lib/content-patterns';
 import { TAGS } from './src/lib/tags';
 
@@ -87,6 +88,14 @@ export default config({
         content: fields.mdx({
           label: '본문',
           options: { heading: [2, 3, 4] },
+          // 글 상세가 넘겨주는 MDX 컴포넌트(src/pages/blog/[...slug].astro)
+          components: {
+            CodeTabs: wrapper({
+              label: '언어 탭 코드',
+              description: '같은 내용을 여러 언어로 쓴 코드 블록을 탭으로 묶습니다.',
+              schema: {},
+            }),
+          },
         }),
       },
     }),

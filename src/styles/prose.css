@@ -305,6 +305,50 @@
     outline-offset: -2px;
   }
 
+  /* 언어 탭 코드 블록(DESIGN.md #8.5). 스크립트가 없으면 블록이 이어서 보인다. */
+  .code-tabs {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-md);
+  }
+
+  /* 탭 줄이 머리글 제목 자리를 대신한다. */
+  .code-tabs.is-enhanced .code-block-title {
+    display: none;
+  }
+
+  .code-tabs-list {
+    display: flex;
+    flex: 1;
+    justify-content: center;
+    gap: var(--spacing-xxs);
+    min-width: 0;
+    overflow-x: auto;
+  }
+
+  .code-tabs-tab {
+    flex-shrink: 0;
+    padding: 0 var(--spacing-xs);
+    border-radius: var(--radius-sm);
+    color: var(--color-muted);
+    font-family: var(--font-mono);
+    font-size: var(--text-code);
+    line-height: var(--text-code--line-height);
+    white-space: nowrap;
+    cursor: pointer;
+  }
+
+  .code-tabs-tab:hover {
+    background-color: var(--color-surface-raised);
+    color: var(--color-text);
+  }
+
+  .code-tabs-tab[aria-selected="true"] {
+    background-color: var(--color-surface-raised);
+    color: var(--color-text);
+    box-shadow: inset 0 0 0 1px var(--color-border);
+  }
+
   /* 줄 번호는 ::before로 그려서 선택하거나 복사할 때 섞이지 않는다. 셸 명령에는 붙이지 않는다. */
   .code-block[data-variant="code"] code {
     counter-reset: line;
