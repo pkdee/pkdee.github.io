@@ -162,6 +162,59 @@ fun transfer(fromId: Long, toId: Long, amount: Long) {
 2026-10-22 14:00:00.000  INFO 12345 --- [main] o.s.b.w.embedded.tomcat.TomcatWebServer : Tomcat started on port 8080 (http) with context path '/'
 ```
 
+### 여러 언어 풀이를 탭으로 묶기
+
+같은 문제를 여러 언어로 풀었으면 코드 블록들을 `<CodeTabs>`로 감싼다. 각 블록의 `title`이 탭 이름이 된다. 글에서 따로 import하지 않아도 된다.
+
+- `<CodeTabs>` 여는 줄, 닫는 줄과 코드 블록 사이에 빈 줄을 하나씩 둔다. 빈 줄이 없으면 코드 블록으로 읽히지 않는다.
+- 한 언어를 고르면 같은 글의 다른 탭 블록도 그 언어로 바뀌고, 다음에 여는 글에서도 그 언어가 먼저 보인다. 그래서 언어 이름은 글마다 똑같이 쓴다(예: 항상 `C++`, `Java`, `Python`).
+- 스크립트가 꺼진 브라우저에서는 블록이 위아래로 이어서 보인다.
+- Keystatic 본문 편집기에서는 삽입 메뉴의 "언어 탭 코드"로 넣는다.
+
+`````md title="작성"
+<CodeTabs>
+
+```cpp title="C++"
+int sum(const vector<int>& a) {
+    return accumulate(a.begin(), a.end(), 0);
+}
+```
+
+```java title="Java"
+int sum(int[] a) {
+    return Arrays.stream(a).sum();
+}
+```
+
+```python title="Python"
+def sum_list(a: list[int]) -> int:
+    return sum(a)
+```
+
+</CodeTabs>
+`````
+
+<CodeTabs>
+
+```cpp title="C++"
+int sum(const vector<int>& a) {
+    return accumulate(a.begin(), a.end(), 0);
+}
+```
+
+```java title="Java"
+int sum(int[] a) {
+    return Arrays.stream(a).sum();
+}
+```
+
+```python title="Python"
+def sum_list(a: list[int]) -> int:
+    return sum(a)
+```
+
+</CodeTabs>
+
 ### 코드 블록 안에 코드 블록 보여 주기
 
 이 가이드처럼 코드 블록 문법 자체를 보여 줄 때는 바깥 울타리를 백틱 4개로 쓴다.
