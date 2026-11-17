@@ -312,71 +312,62 @@
     gap: var(--spacing-md);
   }
 
-  /* 탭 줄이 머리글 제목 자리를 대신한다. 에디터의 파일 탭처럼 창 버튼 옆에 왼쪽으로 붙인다. */
+  /* 탭 줄이 머리글 가운데 제목 자리를 대신한다. 둥근 틀 안에서 고른 언어만 흰 알약에 올린다. */
   .code-tabs.is-enhanced .code-block-title {
     display: none;
   }
 
-  .code-tabs.is-enhanced .code-block-header {
-    align-items: stretch;
-  }
-
-  .code-tabs.is-enhanced .code-block-controls {
-    align-self: center;
-  }
-
-  /* 머리글 위아래 여백과 아래 테두리까지 덮어서, 고른 탭이 코드 영역과 이어지게 한다. */
   .code-tabs-list {
+    position: relative;
     display: flex;
-    flex: 1;
     min-width: 0;
-    margin: calc(-1 * var(--spacing-xxs)) 0 -1px var(--spacing-sm);
+    margin-inline: auto;
+    padding: 2px;
     overflow-x: auto;
+    border-radius: var(--radius-pill);
+    background-color: var(--color-border);
     scrollbar-width: none;
   }
 
+  /* 알약은 스크립트가 고른 탭의 위치와 폭(--pill-x, --pill-w)으로 옮긴다. */
+  .code-tabs-pill {
+    position: absolute;
+    top: 2px;
+    bottom: 2px;
+    left: 0;
+    width: var(--pill-w, 0);
+    border-radius: var(--radius-pill);
+    background-color: var(--color-surface-raised);
+    box-shadow: 0 1px 2px rgb(23 23 23 / 0.12);
+    transform: translateX(var(--pill-x, 0));
+    transition:
+      transform 200ms ease,
+      width 200ms ease;
+  }
+
   .code-tabs-tab {
-    display: flex;
+    position: relative;
     flex-shrink: 0;
-    align-items: center;
-    padding: 0 var(--spacing-md);
-    border-inline: 1px solid transparent;
-    border-bottom: 2px solid transparent;
+    padding: 2px var(--spacing-sm);
+    border-radius: var(--radius-pill);
     color: var(--color-muted);
-    font-family: var(--font-mono);
-    font-size: var(--text-code);
-    line-height: var(--text-code--line-height);
+    font-size: var(--text-label);
+    font-weight: var(--text-label--font-weight);
+    line-height: var(--text-label--line-height);
     white-space: nowrap;
     cursor: pointer;
+    transition: color 200ms ease;
   }
 
-  .code-tabs-tab:hover {
-    color: var(--color-text);
-  }
-
+  .code-tabs-tab:hover,
   .code-tabs-tab[aria-selected="true"] {
-    border-inline-color: var(--color-border);
-    border-bottom-color: var(--color-primary);
-    background-color: var(--color-code-bg);
     color: var(--color-text);
-  }
-
-  .code-tabs-tab:focus-visible {
-    outline-offset: -2px;
   }
 
   /* 좁은 화면에서는 장식인 창 버튼을 빼고 탭 자리를 넓힌다. */
   @media (width < 48rem) {
     .code-tabs.is-enhanced .code-block-controls {
       display: none;
-    }
-
-    .code-tabs-list {
-      margin-left: calc(-1 * var(--spacing-xs));
-    }
-
-    .code-tabs-tab {
-      padding: 0 var(--spacing-sm);
     }
   }
 

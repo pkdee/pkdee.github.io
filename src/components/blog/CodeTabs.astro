@@ -43,6 +43,12 @@
     tablist.setAttribute('role', 'tablist');
     tablist.setAttribute('aria-label', '코드 언어');
 
+    // 고른 탭 아래에 깔리는 흰 알약(장식). 탭을 바꾸면 미끄러지듯 옮긴다.
+    const pill = document.createElement('span');
+    pill.className = 'code-tabs-pill';
+    pill.setAttribute('aria-hidden', 'true');
+    tablist.append(pill);
+
     const tabs = panels.map((panel, i) => {
       const panelId = `code-tabs-${groupIndex}-panel-${i}`;
       const tabId = `code-tabs-${groupIndex}-tab-${i}`;
@@ -61,7 +67,24 @@
       return tab;
     });
 
+    let current = -1;
+
+    // 알약을 고른 탭 자리로 옮긴다. animate가 false면 애니메이션 없이 바로 둔다.
+    const placePill = (index: number, animate: boolean) => {
+      const tab = tabs[index];
+      if (!tab) return;
+      if (!animate) pill.style.transition = 'none';
+      pill.style.setProperty('--pill-x', `${tab.offsetLeft}px`);
+      pill.style.setProperty('--pill-w', `${tab.offsetWidth}px`);
+      if (!animate) {
+        void pill.offsetWidth;
+        pill.style.transition = '';
+      }
+    };
+
     const select = (index: number) => {
+      const previous = current;
+      current = index;
       panels.forEach((panel, i) => {
         const selected = i === index;
         panel.hidden = !selected;
@@ -70,6 +93,9 @@
       });
       // 탭 줄은 보이는 블록의 머리글 제목 자리에 둔다. 창 버튼과 복사 버튼은 그대로 남는다.
       panels[index]?.querySelector('.code-block-title')?.after(tablist);
+      // 옮긴 요소는 애니메이션이 끊기므로, 이전 자리를 다시 그린 뒤 새 자리로 미끄러뜨린다.
+      if (previous >= 0 && previous !== index) placePill(previous, false);
+      placePill(index, previous >= 0);
       // 탭이 넘쳐 가로로 스크롤될 때 고른 탭이 보이게 한다. 페이지는 움직이지 않는다.
       const tab = tabs[index];
       if (tab) {
@@ -122,5 +148,7 @@
 
     group.classList.add('is-enhanced');
     if (!selectLabel(readStored())) select(0);
+    // 글꼴이 늦게 불러와져 탭 폭이 바뀌면 알약을 다시 맞춘다.
+    new ResizeObserver(() => placePill(current, false)).observe(tablist);
   });
 </script>
