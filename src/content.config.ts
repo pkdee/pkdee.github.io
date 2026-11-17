@@ -2,7 +2,12 @@ import { defineCollection } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
 import { assertUniqueEntries } from './lib/content-integrity';
-import { MONTH_PATTERN, PROJECT_STATUSES, SLUG_PATTERN } from './lib/content-patterns';
+import {
+  MONTH_PATTERN,
+  POST_NUMBER_PATTERN,
+  PROJECT_STATUSES,
+  SLUG_PATTERN,
+} from './lib/content-patterns';
 import { TAG_NAMES } from './lib/tags';
 
 const BLOG_DIR = './src/content/blog';
@@ -24,8 +29,11 @@ const blog = defineCollection({
     z
       .object({
         title: z.string().min(1),
-        // glob loader가 이 값을 entry id(URL)로 쓴다.
-        slug: z.string().regex(SLUG_PATTERN),
+        // 글 번호. glob loader가 이 값을 entry id(URL /blog/<번호>/)로 쓴다.
+        // 한 번 붙인 번호는 바꾸지 않고, 지운 글의 번호도 다시 쓰지 않는다(ARCHITECTURE.md #6.3).
+        slug: z
+          .string({ error: "글 번호는 따옴표로 감싼 숫자로 쓴다. 예: slug: '3'" })
+          .regex(POST_NUMBER_PATTERN, { error: '글 번호는 1 이상의 정수이고 앞에 0을 붙이지 않는다.' }),
         description: z.string().min(1),
         pubDate: z.coerce.date(),
         updatedDate: z.coerce.date().optional(),

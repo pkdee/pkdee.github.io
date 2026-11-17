@@ -1,6 +1,12 @@
 import { collection, config, fields } from '@keystatic/core';
 import { wrapper } from '@keystatic/core/content-components';
-import { MONTH_PATTERN, PROJECT_STATUSES, SLUG_PATTERN } from './src/lib/content-patterns';
+import {
+  MONTH_PATTERN,
+  nextPostNumber,
+  POST_NUMBER_PATTERN,
+  PROJECT_STATUSES,
+  SLUG_PATTERN,
+} from './src/lib/content-patterns';
 import { TAGS } from './src/lib/tags';
 
 // 빌드 검증은 src/content.config.ts가 맡는다. 필드를 바꾸면 두 파일을 함께 고친다.
@@ -8,6 +14,22 @@ const slugRule = {
   regex: SLUG_PATTERN,
   message: '영문 소문자, 숫자, 하이픈(-)만 쓸 수 있습니다.',
 };
+
+const postNumberRule = {
+  regex: POST_NUMBER_PATTERN,
+  message: '1 이상의 정수만 쓸 수 있습니다. 앞에 0을 붙이지 않습니다.',
+};
+
+// 새 글의 번호 기본값. 지금 있는 글(초안 포함)의 가장 큰 번호 다음이다(ARCHITECTURE.md #6.3).
+// 글 파일이 추가되거나 바뀌면 Vite가 이 목록을 다시 읽는다. 같은 번호가 생기면 빌드가 멈춘다.
+const blogSources = Object.values(
+  import.meta.glob<string>('./src/content/blog/**/*.mdx', {
+    query: '?raw',
+    import: 'default',
+    eager: true,
+  }),
+);
+const NEXT_POST_NUMBER = String(nextPostNumber(blogSources));
 
 const monthRule = {
   regex: MONTH_PATTERN,
@@ -35,14 +57,19 @@ export default config({
       columns: ['title', 'pubDate'],
       schema: {
         title: fields.text({ label: '제목', validation: { isRequired: true } }),
-        // name 값은 frontmatter slug(URL)에, slug 값은 파일명에 저장된다.
+        // name 값은 frontmatter slug(글 번호, URL)에, slug 값은 파일명에 저장된다.
         slug: fields.slug({
           name: {
-            label: 'URL slug',
-            description: '글 주소 /blog/<slug>/에 쓰입니다. 공개 후에는 바꾸지 않습니다.',
-            validation: { isRequired: true, pattern: slugRule },
+            label: '글 번호',
+            description: `글 주소 /blog/<번호>/에 쓰입니다. 새 글에는 다음 번호(${NEXT_POST_NUMBER})가 들어갑니다. 한 번 정하면 바꾸지 않고, 지운 글의 번호도 다시 쓰지 않습니다.`,
+            defaultValue: NEXT_POST_NUMBER,
+            validation: { isRequired: true, pattern: postNumberRule },
           },
-          slug: { label: '파일명', validation: { pattern: slugRule } },
+          slug: {
+            label: '파일명',
+            description: '저장소에서 글을 알아보기 위한 이름입니다. 주소에는 쓰이지 않습니다. 예: spring-transaction',
+            validation: { pattern: slugRule },
+          },
         }),
         description: fields.text({
           label: '설명',
