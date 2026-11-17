@@ -70,6 +70,14 @@
       });
       // 탭 줄은 보이는 블록의 머리글 제목 자리에 둔다. 창 버튼과 복사 버튼은 그대로 남는다.
       panels[index]?.querySelector('.code-block-title')?.after(tablist);
+      // 탭이 넘쳐 가로로 스크롤될 때 고른 탭이 보이게 한다. 페이지는 움직이지 않는다.
+      const tab = tabs[index];
+      if (tab) {
+        const listBox = tablist.getBoundingClientRect();
+        const tabBox = tab.getBoundingClientRect();
+        if (tabBox.left < listBox.left) tablist.scrollLeft -= listBox.left - tabBox.left;
+        else if (tabBox.right > listBox.right) tablist.scrollLeft += tabBox.right - listBox.right;
+      }
     };
 
     const selectLabel = (label: string | null) => {

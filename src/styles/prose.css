@@ -312,24 +312,36 @@
     gap: var(--spacing-md);
   }
 
-  /* 탭 줄이 머리글 제목 자리를 대신한다. */
+  /* 탭 줄이 머리글 제목 자리를 대신한다. 에디터의 파일 탭처럼 창 버튼 옆에 왼쪽으로 붙인다. */
   .code-tabs.is-enhanced .code-block-title {
     display: none;
   }
 
+  .code-tabs.is-enhanced .code-block-header {
+    align-items: stretch;
+  }
+
+  .code-tabs.is-enhanced .code-block-controls {
+    align-self: center;
+  }
+
+  /* 머리글 위아래 여백과 아래 테두리까지 덮어서, 고른 탭이 코드 영역과 이어지게 한다. */
   .code-tabs-list {
     display: flex;
     flex: 1;
-    justify-content: center;
-    gap: var(--spacing-xxs);
     min-width: 0;
+    margin: calc(-1 * var(--spacing-xxs)) 0 -1px var(--spacing-sm);
     overflow-x: auto;
+    scrollbar-width: none;
   }
 
   .code-tabs-tab {
+    display: flex;
     flex-shrink: 0;
-    padding: 0 var(--spacing-xs);
-    border-radius: var(--radius-sm);
+    align-items: center;
+    padding: 0 var(--spacing-md);
+    border-inline: 1px solid transparent;
+    border-bottom: 2px solid transparent;
     color: var(--color-muted);
     font-family: var(--font-mono);
     font-size: var(--text-code);
@@ -339,14 +351,33 @@
   }
 
   .code-tabs-tab:hover {
-    background-color: var(--color-surface-raised);
     color: var(--color-text);
   }
 
   .code-tabs-tab[aria-selected="true"] {
-    background-color: var(--color-surface-raised);
+    border-inline-color: var(--color-border);
+    border-bottom-color: var(--color-primary);
+    background-color: var(--color-code-bg);
     color: var(--color-text);
-    box-shadow: inset 0 0 0 1px var(--color-border);
+  }
+
+  .code-tabs-tab:focus-visible {
+    outline-offset: -2px;
+  }
+
+  /* 좁은 화면에서는 장식인 창 버튼을 빼고 탭 자리를 넓힌다. */
+  @media (width < 48rem) {
+    .code-tabs.is-enhanced .code-block-controls {
+      display: none;
+    }
+
+    .code-tabs-list {
+      margin-left: calc(-1 * var(--spacing-xs));
+    }
+
+    .code-tabs-tab {
+      padding: 0 var(--spacing-sm);
+    }
   }
 
   /* 줄 번호는 ::before로 그려서 선택하거나 복사할 때 섞이지 않는다. 셸 명령에는 붙이지 않는다. */
