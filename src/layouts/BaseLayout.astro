@@ -6,8 +6,8 @@ import SeoHead, { type ArticleMeta } from '../components/layout/SeoHead.astro';
 import { SITE } from '../lib/site';
 
 interface Props {
-  /** 페이지 제목. 사이트 이름은 뒤에 붙인다. */
-  title: string;
+  /** 페이지 제목. 사이트 이름은 뒤에 붙인다. 첫 화면처럼 없으면 사이트 이름만 쓴다. */
+  title?: string | undefined;
   description?: string;
   /** 다른 곳에 먼저 발행한 글의 원문 주소(frontmatter canonicalUrl). 없으면 이 페이지 주소이다. */
   canonicalUrl?: string | undefined;
@@ -16,7 +16,7 @@ interface Props {
 }
 
 const { title, description = SITE.description, canonicalUrl, article, image } = Astro.props;
-const fullTitle = `${title} | ${SITE.name}`;
+const fullTitle = title ? `${title} | ${SITE.name}` : SITE.name;
 // canonical은 항상 운영 주소(site) 기준이다. dev, preview 주소를 쓰지 않는다(ARCHITECTURE.md #8.3).
 const canonical = canonicalUrl ? new URL(canonicalUrl) : new URL(Astro.url.pathname, Astro.site);
 ---

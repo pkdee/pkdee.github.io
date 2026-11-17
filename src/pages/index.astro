@@ -1,0 +1,19 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import BlogListView from '../components/blog/BlogListView.astro';
+import { getPublishedPosts, POSTS_PER_PAGE } from '../lib/posts';
+
+// 첫 화면은 블로그 목록 1페이지이다(ARCHITECTURE.md #3.2). /blog/는 이 주소로 넘긴다.
+// 2페이지부터는 blog/page/[page].astro가 만든다(TECH.md #6.9).
+const posts = await getPublishedPosts();
+const lastPage = Math.max(1, Math.ceil(posts.length / POSTS_PER_PAGE));
+---
+
+<BaseLayout>
+  <BlogListView
+    posts={posts.slice(0, POSTS_PER_PAGE)}
+    allPosts={posts}
+    currentPage={1}
+    lastPage={lastPage}
+  />
+</BaseLayout>

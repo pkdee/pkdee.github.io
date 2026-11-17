@@ -2,7 +2,7 @@
 import ArrowRightIcon from '../../assets/icons/arrow-right.svg';
 import ListIcon from '../../assets/icons/list-text.svg';
 import TagIcon from './TagIcon.astro';
-import type { TagSummary } from '../../lib/posts';
+import { blogPageUrl, type TagSummary } from '../../lib/posts';
 import { tagSlug, tagUrl } from '../../lib/tags';
 
 interface Props {
@@ -19,7 +19,7 @@ const { tags, total, current } = Astro.props;
 // 데스크톱 글 목록 오른쪽의 태그 패널(DESIGN.md #8.14). 체크박스 필터 없이 정적 링크만 둔다.
 const MAX_TAGS = 12;
 const items = [
-  { key: 'all', label: '전체 글', href: '/blog/', count: total },
+  { key: 'all', label: '전체 글', href: blogPageUrl(), count: total },
   ...tags.slice(0, MAX_TAGS).map((tag) => ({
     key: tagSlug(tag.name),
     label: tag.name,

@@ -15,6 +15,11 @@ export async function getPublishedPosts(): Promise<BlogPost[]> {
   return posts.sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
 }
 
+/** 블로그 목록 주소. 1페이지는 첫 화면(/)이다(ARCHITECTURE.md #3.2). */
+export function blogPageUrl(page = 1): string {
+  return page === 1 ? '/' : `/blog/page/${page}/`;
+}
+
 export function postUrl(post: BlogPost): string {
   return `/blog/${post.id}/`;
 }

@@ -35,7 +35,8 @@ export const SITE = {
 } as const;
 
 export const NAV_ITEMS = [
-  { label: 'Blog', href: '/blog/' },
+  // 블로그 목록은 첫 화면(/)이다(ARCHITECTURE.md #3.2).
+  { label: 'Blog', href: '/' },
   { label: 'Projects', href: '/projects/' },
   { label: 'About', href: '/about/' },
 ] as const;

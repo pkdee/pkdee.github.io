@@ -5,7 +5,7 @@ import BlogListView from '../../../components/blog/BlogListView.astro';
 import { getPublishedPosts, POSTS_PER_PAGE } from '../../../lib/posts';
 
 // [page]는 rest 매개변수가 아니라 paginate()가 /blog/page/1/도 만든다.
-// 1페이지는 blog/index.astro가 맡으므로 뺀다(TECH.md #6.9).
+// 1페이지는 첫 화면(src/pages/index.astro)이 맡으므로 뺀다(TECH.md #6.9).
 export const getStaticPaths = (async ({ paginate }) => {
   const posts = await getPublishedPosts();
   return paginate(posts, { pageSize: POSTS_PER_PAGE, props: { allPosts: posts } }).filter(
