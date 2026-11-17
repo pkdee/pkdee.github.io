@@ -2,6 +2,8 @@
 export const SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 /** 블로그 글 번호. 글 주소 /blog/<번호>/에 쓴다. 1부터 시작하고 앞에 0을 붙이지 않는다(ARCHITECTURE.md #6.3). */
 export const POST_NUMBER_PATTERN = /^[1-9]\d*$/;
+/** 블로그 글 파일명(확장자 제외). <글 번호>-<영문 이름>. 예: 2-spring-transaction. 주소에는 쓰이지 않는다. */
+export const POST_FILE_PATTERN = /^([1-9]\d*)-[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
 /**
  * 다음 글 번호. 지금까지 쓴 번호(초안 포함)의 최댓값에 1을 더한다.

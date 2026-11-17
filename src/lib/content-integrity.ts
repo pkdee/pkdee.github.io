@@ -1,5 +1,6 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
-import { join, relative } from 'node:path';
+import { basename, join, relative } from 'node:path';
+import { POST_FILE_PATTERN } from './content-patterns';
 
 // 항목 사이의 중복 검사(ARCHITECTURE.md #6.4). Zod 스키마는 항목을 하나씩만 보고,
 // Astro는 slug가 겹치면 경고만 남긴 채 뒤 파일로 덮어쓰므로 파일을 직접 읽어 확인한다.
@@ -40,6 +41,28 @@ export function assertUniqueEntries(dir: string): void {
         throw new Error(`${field} "${value}"가 ${where(other)}와 ${where(file)}에서 겹친다. 하나를 바꾼다`);
       }
       seen.set(key, file);
+    }
+  }
+}
+
+/**
+ * 블로그 글 파일명이 <글 번호>-<영문 이름>.mdx이고 앞 번호가 frontmatter slug(글 번호)와 같은지 확인한다.
+ * 파일 목록에서 주소 /blog/<번호>/의 글을 바로 찾기 위한 규칙이다(ARCHITECTURE.md #3.3).
+ */
+export function assertPostFileNames(dir: string): void {
+  if (!existsSync(dir)) return;
+  const files = readdirSync(dir, { recursive: true, encoding: 'utf8' }).filter((file) =>
+    file.endsWith('.mdx'),
+  );
+  for (const file of files) {
+    const where = relative(process.cwd(), join(dir, file));
+    const prefix = POST_FILE_PATTERN.exec(basename(file, '.mdx'))?.[1];
+    if (!prefix) {
+      throw new Error(`${where}: 파일명은 <글 번호>-<영문 이름>.mdx로 쓴다. 예: 2-spring-transaction.mdx`);
+    }
+    const number = frontmatterValues(readFileSync(join(dir, file), 'utf8')).slug;
+    if (number !== prefix) {
+      throw new Error(`${where}: 파일명 앞 번호 ${prefix}와 글 번호(slug) ${number ?? '없음'}가 다르다. 둘을 맞춘다`);
     }
   }
 }

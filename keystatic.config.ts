@@ -3,6 +3,7 @@ import { wrapper } from '@keystatic/core/content-components';
 import {
   MONTH_PATTERN,
   nextPostNumber,
+  POST_FILE_PATTERN,
   POST_NUMBER_PATTERN,
   PROJECT_STATUSES,
   SLUG_PATTERN,
@@ -18,6 +19,11 @@ const slugRule = {
 const postNumberRule = {
   regex: POST_NUMBER_PATTERN,
   message: '1 이상의 정수만 쓸 수 있습니다. 앞에 0을 붙이지 않습니다.',
+};
+
+const postFileRule = {
+  regex: POST_FILE_PATTERN,
+  message: '<글 번호>-<영문 이름> 형식으로 씁니다. 영문 소문자, 숫자, 하이픈(-)만 쓸 수 있습니다. 예: 2-spring-transaction',
 };
 
 // 새 글의 번호 기본값. 지금 있는 글(초안 포함)의 가장 큰 번호 다음이다(ARCHITECTURE.md #6.3).
@@ -65,10 +71,13 @@ export default config({
             defaultValue: NEXT_POST_NUMBER,
             validation: { isRequired: true, pattern: postNumberRule },
           },
+          // 글 번호 뒤에 하이픈까지 채워 두고 영문 이름은 직접 잇는다. 빌드가 앞 번호와 글 번호를 대조한다.
           slug: {
             label: '파일명',
-            description: '저장소에서 글을 알아보기 위한 이름입니다. 주소에는 쓰이지 않습니다. 예: spring-transaction',
-            validation: { pattern: slugRule },
+            description:
+              '<글 번호>-<영문 이름> 형식입니다. 미리 채운 번호 뒤에 영문 이름을 이어 씁니다. 예: 2-spring-transaction. 주소에는 쓰이지 않습니다.',
+            generate: (name) => `${name}-`,
+            validation: { pattern: postFileRule },
           },
         }),
         description: fields.text({

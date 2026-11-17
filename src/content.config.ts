@@ -1,7 +1,7 @@
 import { defineCollection } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
-import { assertUniqueEntries } from './lib/content-integrity';
+import { assertPostFileNames, assertUniqueEntries } from './lib/content-integrity';
 import {
   MONTH_PATTERN,
   POST_NUMBER_PATTERN,
@@ -16,6 +16,8 @@ const PROJECTS_DIR = './src/content/projects';
 // slug, contentId가 같은 컬렉션 안에서 겹치면 빌드를 멈춘다(ARCHITECTURE.md #6.4).
 assertUniqueEntries(BLOG_DIR);
 assertUniqueEntries(PROJECTS_DIR);
+// 블로그 글 파일명은 <글 번호>-<영문 이름>.mdx이다(ARCHITECTURE.md #3.3).
+assertPostFileNames(BLOG_DIR);
 
 // 태그 목록(src/lib/tags.ts)에 있는 이름만 받는다(ARCHITECTURE.md #6.4).
 const tagName = z.enum(TAG_NAMES, {

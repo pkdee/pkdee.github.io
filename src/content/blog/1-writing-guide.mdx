@@ -11,7 +11,7 @@ tags: [Guide, MDX]
 
 ## 글 정보(frontmatter)
 
-파일 맨 위 `---` 사이에 글 정보를 쓴다. 파일은 `src/content/blog/` 아래에 `.mdx` 확장자로 둔다. `.md` 파일은 빌드에서 빠진다.
+파일 맨 위 `---` 사이에 글 정보를 쓴다. 파일은 `src/content/blog/` 아래에 `.mdx` 확장자로 둔다. `.md` 파일은 빌드에서 빠진다. 파일명은 `<글 번호>-<영문 이름>.mdx`(예: `12-spring-transaction.mdx`)이고, 앞 번호가 `slug`의 글 번호와 다르면 빌드가 멈춘다.
 
 ````yaml title="작성"
 ---
